@@ -5,7 +5,7 @@ A solution that takes route data from Ruter, and lets users submit progression o
 ## Technology expected to be used:
 ### Front-end:
 - React or Angular with TypeScript.
-- Leaflet as the map framework.
+- Leaflet or Mapbox as the map framework.
 
 ### Back-end:
 - C#/.NET on the backend. 
