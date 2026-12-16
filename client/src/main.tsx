@@ -1,10 +1,34 @@
+import { Auth0Provider } from '@auth0/auth0-react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
+const domain = import.meta.env.VITE_AUTH0_DOMAIN
+const clientId = import.meta.env.VITE_AUTH0_CLIENT_ID
+const authParams = import.meta.env.VITE_AUTH0_AUDIENCE
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {domain && clientId ? (
+      <Auth0Provider
+        domain={domain}
+        clientId={clientId}
+        authorizationParams={authParams}
+        // authorizationParams={{
+        //   redirect_uri: window.location.origin,
+        // }}
+      >
+        <App />
+      </Auth0Provider>
+    ) : (
+      <main style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
+        <h1>Auth0 configuration required</h1>
+        <p>
+          Set <code>VITE_AUTH0_DOMAIN</code> and <code>VITE_AUTH0_CLIENT_ID</code> in{' '}
+          <code>client/.env</code> (see <code>client/.env.example</code>).
+        </p>
+      </main>
+    )}
   </StrictMode>,
 )
