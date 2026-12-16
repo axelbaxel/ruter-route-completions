@@ -11,7 +11,26 @@ export function AuthButton() {
   }
 
   if (error) {
-    return <p role="alert">Authentication error: {error.message}</p>
+    const clearAuthParamsAndLogin = () => {
+      window.history.replaceState({}, document.title, window.location.pathname)
+      loginWithRedirect()
+    }
+
+    return (
+      <div>
+        <p role="alert">Authentication error: {error.message}</p>
+        <button type="button" className="counter" onClick={clearAuthParamsAndLogin}>
+          Log in again
+        </button>
+        <button
+          type="button"
+          className="counter"
+          onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+        >
+          Log out
+        </button>
+      </div>
+    )
   }
 
   if (isAuthenticated) {
