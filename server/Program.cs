@@ -32,7 +32,7 @@ var api = app.MapGroup("/api");
 
 api.MapGet("/getAllLines", () =>
 {
-    return "These are all the lines";
+    return Results.Json("These are all the lines");
 })
 .WithName("GetAllLines")
 .RequireAuthorization();

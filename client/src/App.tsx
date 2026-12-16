@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useAuth0 } from '@auth0/auth0-react'
+import { useQuery } from '@tanstack/react-query'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -6,7 +7,24 @@ import { AuthButton } from './components/AuthButton'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { isAuthenticated, getAccessTokenSilently } = useAuth0()
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['lines'],
+    enabled: isAuthenticated,
+    queryFn: async () => {
+      const token = await getAccessTokenSilently()
+      const response = await fetch('/api/getAllLines', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`)
+      }
+      return response.json()
+    },
+  })
 
   return (
     <>
@@ -23,13 +41,9 @@ function App() {
           </p>
         </div>
         <AuthButton />
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+        {isLoading && <div>IsLoading</div>}
+        {error && <div>API call failed: {error.message}</div>}
+        {data && <div>Success: {data}</div>}
       </section>
 
       <div className="ticks"></div>

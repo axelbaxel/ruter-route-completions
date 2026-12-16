@@ -14,6 +14,7 @@ export default defineConfig({
       '/api': {
         target: 'https://localhost:7097',
         changeOrigin: true,
+        secure:false,
       },
     },
   },
