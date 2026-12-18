@@ -30,7 +30,7 @@ createRoot(document.getElementById('root')!).render(
         <h1>Auth0 configuration required</h1>
         <p>
           Set <code>VITE_AUTH0_DOMAIN</code> and <code>VITE_AUTH0_CLIENT_ID</code> in{' '}
-          <code>client/.env</code> (see <code>client/.env.example</code>).
+          <code>client/.env</code>.
         </p>
       </main>
     )}
