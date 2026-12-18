@@ -1,10 +1,17 @@
 using Auth0.AspNetCore.Authentication.Api;
+using Microsoft.EntityFrameworkCore;
+using server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        npgsqlOptions => npgsqlOptions.UseNetTopologySuite()));
 
 builder.Services.AddAuth0ApiAuthentication(options =>
 {
