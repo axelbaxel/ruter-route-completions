@@ -1,10 +1,25 @@
 using Auth0.AspNetCore.Authentication.Api;
+using Microsoft.EntityFrameworkCore;
+using server.Data;
+using server.Services.Gtfs;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        npgsqlOptions => npgsqlOptions.UseNetTopologySuite()));
+
+builder.Services.Configure<GtfsOptions>(builder.Configuration.GetSection(GtfsOptions.SectionName));
+builder.Services.AddHttpClient<EnturGtfsDownloader>(client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
+builder.Services.AddScoped<GtfsIngestionService>();
 
 builder.Services.AddAuth0ApiAuthentication(options =>
 {
@@ -15,6 +30,14 @@ builder.Services.AddAuth0ApiAuthentication(options =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+if (args.Contains("--ingest-gtfs", StringComparer.OrdinalIgnoreCase))
+{
+    using var scope = app.Services.CreateScope();
+    var ingestionService = scope.ServiceProvider.GetRequiredService<GtfsIngestionService>();
+    await ingestionService.IngestAsync();
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
