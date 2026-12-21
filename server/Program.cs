@@ -60,5 +60,6 @@ app.UseAuthorization();
 var api = app.MapGroup("/api");
 
 api.MapNetworkEndpoints();
+api.MapLineEndpoints();
 
 app.Run();
