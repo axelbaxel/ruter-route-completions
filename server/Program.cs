@@ -34,6 +34,8 @@ var app = builder.Build();
 if (args.Contains("--ingest-gtfs", StringComparer.OrdinalIgnoreCase))
 {
     using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
     var ingestionService = scope.ServiceProvider.GetRequiredService<GtfsIngestionService>();
     await ingestionService.IngestAsync();
     return;
@@ -42,6 +44,9 @@ if (args.Contains("--ingest-gtfs", StringComparer.OrdinalIgnoreCase))
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
     app.MapOpenApi();
 }
 

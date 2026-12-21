@@ -8,12 +8,13 @@ public static class GtfsCsvParser
 {
     public static GtfsFeedData ParseRuterFeed(ZipArchive archive)
     {
-        var agencies = ParseAgencies(archive);
+        var (agencies, totalAgencyCount) = ParseAgencies(archive);
         var ruterAgencyIds = agencies
             .Select(a => a.AgencyId)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var singleRuterAgency = totalAgencyCount == 1 && agencies.Count == 1;
 
-        var routes = ParseRoutes(archive, ruterAgencyIds);
+        var routes = ParseRoutes(archive, ruterAgencyIds, singleRuterAgency);
         var routeIds = routes
             .Select(r => r.RouteId)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -38,11 +39,13 @@ public static class GtfsCsvParser
         return new GtfsFeedData(agencies, routes, trips, stops, stopTimes, shapes);
     }
 
-    private static List<GtfsAgency> ParseAgencies(ZipArchive archive)
+    private static (List<GtfsAgency> RuterAgencies, int TotalCount) ParseAgencies(ZipArchive archive)
     {
         var result = new List<GtfsAgency>();
+        var totalCount = 0;
         foreach (var row in ReadCsv(archive, "agency.txt"))
         {
+            totalCount++;
             var agencyId = Get(row, "agency_id");
             var agencyName = Get(row, "agency_name");
             if (IsRuterAgency(agencyId, agencyName))
@@ -50,7 +53,7 @@ public static class GtfsCsvParser
                 result.Add(new GtfsAgency(agencyId, agencyName));
             }
         }
-        return result;
+        return (result, totalCount);
     }
 
     private static bool IsRuterAgency(string agencyId, string agencyName) =>
@@ -58,15 +61,21 @@ public static class GtfsCsvParser
         || agencyId.Contains(":RUT", StringComparison.OrdinalIgnoreCase)
         || agencyName.Contains("Ruter", StringComparison.OrdinalIgnoreCase);
 
-    private static List<GtfsRoute> ParseRoutes(ZipArchive archive, HashSet<string> ruterAgencyIds)
+    private static List<GtfsRoute> ParseRoutes(
+        ZipArchive archive,
+        HashSet<string> ruterAgencyIds,
+        bool singleRuterAgency)
     {
         var result = new List<GtfsRoute>();
         foreach (var row in ReadCsv(archive, "routes.txt"))
         {
             var routeId = Get(row, "route_id");
             var agencyId = Get(row, "agency_id");
-            if (!ruterAgencyIds.Contains(agencyId) &&
-                !routeId.StartsWith("RUT", StringComparison.OrdinalIgnoreCase))
+            var isRuterRoute = ruterAgencyIds.Contains(agencyId)
+                || (singleRuterAgency && string.IsNullOrWhiteSpace(agencyId))
+                || routeId.StartsWith("RUT", StringComparison.OrdinalIgnoreCase);
+
+            if (!isRuterRoute)
             {
                 continue;
             }
