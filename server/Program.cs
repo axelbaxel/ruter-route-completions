@@ -61,5 +61,6 @@ var api = app.MapGroup("/api");
 
 api.MapNetworkEndpoints();
 api.MapLineEndpoints();
+api.MapCompletionEndpoints();
 
 app.Run();
