@@ -1,6 +1,7 @@
 using Auth0.AspNetCore.Authentication.Api;
 using Microsoft.EntityFrameworkCore;
 using server.Data;
+using server.Endpoints;
 using server.Services.Gtfs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -58,11 +59,6 @@ app.UseAuthorization();
 
 var api = app.MapGroup("/api");
 
-api.MapGet("/getAllLines", () =>
-{
-    return Results.Json("These are all the lines");
-})
-.WithName("GetAllLines")
-.RequireAuthorization();
+api.MapNetworkEndpoints();
 
 app.Run();
